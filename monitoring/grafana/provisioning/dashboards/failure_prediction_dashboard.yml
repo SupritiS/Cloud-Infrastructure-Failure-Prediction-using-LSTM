@@ -1,0 +1,12 @@
+apiVersion: 1
+
+providers:
+  - name: Failure Prediction Dashboards
+    orgId: 1
+    folder: Cloud Failure Prediction
+    type: file
+    disableDeletion: false
+    editable: true
+    updateIntervalSeconds: 30
+    options:
+      path: /opt/homebrew/var/lib/grafana/dashboards/failure-prediction

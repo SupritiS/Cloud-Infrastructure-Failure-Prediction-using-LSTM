@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cloud Infrastructure Failure Prediction Dashboard</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --panel: #ffffff;
+      --ink: #172033;
+      --muted: #667085;
+      --line: #d9e1ec;
+      --blue: #2563eb;
+      --teal: #0f766e;
+      --green: #16a34a;
+      --amber: #b7791f;
+      --red: #dc2626;
+      --violet: #7c3aed;
+      --shadow: 0 10px 24px rgba(23, 32, 51, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.5;
+    }
+
+    header {
+      background: #ffffff;
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .topbar {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 18px 24px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 18px;
+      align-items: center;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      margin-top: 4px;
+      font-size: 14px;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    label {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    input,
+    select,
+    button {
+      height: 36px;
+      border: 1px solid var(--line);
+      background: #ffffff;
+      color: var(--ink);
+      border-radius: 6px;
+      padding: 0 10px;
+      font-size: 14px;
+    }
+
+    input {
+      width: 260px;
+    }
+
+    button {
+      background: var(--blue);
+      color: #ffffff;
+      border-color: var(--blue);
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    button.secondary {
+      background: #ffffff;
+      color: var(--ink);
+      border-color: var(--line);
+    }
+
+    main {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .status {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 18px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--amber);
+    }
+
+    .dot.live {
+      background: var(--green);
+    }
+
+    .dot.error {
+      background: var(--red);
+    }
+
+    .section {
+      margin-bottom: 28px;
+    }
+
+    .section-title {
+      margin: 0 0 12px;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-title::before {
+      content: "";
+      width: 5px;
+      height: 18px;
+      border-radius: 4px;
+      background: var(--blue);
+    }
+
+    .section.infrastructure .section-title::before {
+      background: var(--teal);
+    }
+
+    .section.model .section-title::before {
+      background: var(--blue);
+    }
+
+    .section.business .section-title::before {
+      background: var(--violet);
+    }
+
+    .section.quality .section-title::before {
+      background: var(--amber);
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .card,
+    .chart-panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .card {
+      min-height: 132px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .metric-name {
+      color: var(--muted);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      overflow-wrap: anywhere;
+    }
+
+    .metric-value {
+      font-size: 34px;
+      font-weight: 800;
+      line-height: 1.1;
+      margin-top: 10px;
+    }
+
+    .metric-foot {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .metric-state {
+      font-weight: 700;
+    }
+
+    .good {
+      color: var(--green);
+    }
+
+    .warn {
+      color: var(--amber);
+    }
+
+    .bad {
+      color: var(--red);
+    }
+
+    .chart-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .chart-panel {
+      padding: 16px;
+      min-height: 300px;
+    }
+
+    .chart-title {
+      margin: 0 0 12px;
+      font-size: 15px;
+      color: var(--ink);
+    }
+
+    canvas {
+      width: 100%;
+      height: 220px;
+      display: block;
+    }
+
+    .wide {
+      grid-column: 1 / -1;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 12px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--blue);
+    }
+
+    .note {
+      color: var(--muted);
+      background: #fffaf0;
+      border: 1px solid #f4d8a8;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-top: 14px;
+      font-size: 13px;
+    }
+
+    @media (max-width: 1100px) {
+      .cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .chart-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .topbar {
+        grid-template-columns: 1fr;
+      }
+
+      .controls {
+        justify-content: flex-start;
+      }
+
+      input {
+        width: 100%;
+      }
+
+      .cards {
+        grid-template-columns: 1fr;
+      }
+
+      main {
+        padding: 18px 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="topbar">
+      <div>
+        <h1>Cloud Infrastructure Failure Prediction</h1>
+        <div class="subtitle">Frontend dashboard generated from the Grafana metric design.</div>
+      </div>
+      <div class="controls">
+        <label for="mode">Mode</label>
+        <select id="mode">
+          <option value="demo">Demo data</option>
+          <option value="prometheus">Prometheus</option>
+        </select>
+        <label for="prometheusUrl">Prometheus URL</label>
+        <input id="prometheusUrl" value="http://localhost:9090" />
+        <button id="refreshButton">Refresh</button>
+        <button id="pauseButton" class="secondary">Pause</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="status">
+      <span id="statusDot" class="dot"></span>
+      <span id="statusText">Demo mode active. Switch to Prometheus when metrics are available.</span>
+    </div>
+
+    <section class="section infrastructure">
+      <h2 class="section-title">Infrastructure</h2>
+      <div class="cards" id="infrastructureCards"></div>
+      <div class="chart-grid">
+        <div class="chart-panel wide">
+          <h3 class="chart-title">Infrastructure Utilization Trends</h3>
+          <canvas id="infrastructureChart"></canvas>
+          <div class="legend" id="infrastructureLegend"></div>
+        </div>
+      </div>
+      <div class="note">
+        Network and disk gauges are dashboard-ready. The current Kaggle dataset does not include real network/disk telemetry, so they stay at zero unless your API receives those fields.
+      </div>
+    </section>
+
+    <section class="section model">
+      <h2 class="section-title">Model</h2>
+      <div class="cards" id="modelCards"></div>
+      <div class="chart-grid">
+        <div class="chart-panel">
+          <h3 class="chart-title">Prediction Count by Risk Label</h3>
+          <canvas id="predictionCountChart"></canvas>
+          <div class="legend" id="predictionCountLegend"></div>
+        </div>
+        <div class="chart-panel">
+          <h3 class="chart-title">Prediction Latency ms</h3>
+          <canvas id="latencyChart"></canvas>
+          <div class="legend" id="latencyLegend"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section business">
+      <h2 class="section-title">Business Metrics</h2>
+      <div class="cards" id="businessCards"></div>
+      <div class="chart-grid">
+        <div class="chart-panel wide">
+          <h3 class="chart-title">Business Signal Trends</h3>
+          <canvas id="businessChart"></canvas>
+          <div class="legend" id="businessLegend"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section quality">
+      <h2 class="section-title">Data Quality</h2>
+      <div class="cards" id="qualityCards"></div>
+      <div class="chart-grid">
+        <div class="chart-panel wide">
+          <h3 class="chart-title">Data Quality Trends</h3>
+          <canvas id="qualityChart"></canvas>
+          <div class="legend" id="qualityLegend"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const metricGroups = {
+      infrastructure: [
+        { key: "cpu_usage_percent", label: "CPU Usage %", unit: "%", warn: 70, bad: 90 },
+        { key: "memory_usage_percent", label: "Memory Usage %", unit: "%", warn: 70, bad: 90 },
+        { key: "network_usage_percent", label: "Network Usage %", unit: "%", warn: 70, bad: 90 },
+        { key: "disk_usage_percent", label: "Disk Usage %", unit: "%", warn: 70, bad: 90 }
+      ],
+      model: [
+        { key: "prediction_count", label: "Prediction Count", unit: "", warn: null, bad: null },
+        { key: "failure_risk_score", label: "Failure Risk Score", unit: "", warn: 0.5, bad: 0.8 },
+        { key: "prediction_latency_ms", label: "Prediction Latency ms", unit: "ms", warn: 250, bad: 750 }
+      ],
+      business: [
+        { key: "high_risk_machines", label: "High Risk Machines", unit: "", warn: 10, bad: 25 },
+        { key: "critical_alerts", label: "Critical Alerts", unit: "", warn: 5, bad: 15 },
+        { key: "predicted_failures", label: "Predicted Failures", unit: "", warn: 10, bad: 25 }
+      ],
+      quality: [
+        { key: "missing_feature_count", label: "Missing Feature Count", unit: "", warn: 1, bad: 10 },
+        { key: "feature_pipeline_runtime", label: "Feature Pipeline Runtime", unit: "s", warn: 1, bad: 5 }
+      ]
+    };
+
+    const metricQueries = {
+      cpu_usage_percent: "cpu_usage_percent",
+      memory_usage_percent: "memory_usage_percent",
+      network_usage_percent: "network_usage_percent",
+      disk_usage_percent: "disk_usage_percent",
+      prediction_count: "sum(prediction_count)",
+      failure_risk_score: "failure_risk_score",
+      prediction_latency_ms: "histogram_quantile(0.95, sum(rate(prediction_latency_ms_bucket[5m])) by (le))",
+      high_risk_machines: "high_risk_machines",
+      critical_alerts: "critical_alerts",
+      predicted_failures: "predicted_failures",
+      missing_feature_count: "missing_feature_count",
+      feature_pipeline_runtime: "feature_pipeline_runtime"
+    };
+
+    const colors = ["#2563eb", "#0f766e", "#7c3aed", "#b7791f", "#dc2626"];
+    let paused = false;
+    let metricHistory = {};
+
+    function seedHistory() {
+      const keys = Object.values(metricGroups).flat().map(metric => metric.key);
+      keys.forEach((key, index) => {
+        metricHistory[key] = Array.from({ length: 32 }, (_, step) => {
+          const wave = Math.sin((step + index) / 4) * 8;
+          const base = {
+            cpu_usage_percent: 42,
+            memory_usage_percent: 58,
+            network_usage_percent: 0,
+            disk_usage_percent: 0,
+            prediction_count: 160,
+            failure_risk_score: 0.34,
+            prediction_latency_ms: 86,
+            high_risk_machines: 7,
+            critical_alerts: 2,
+            predicted_failures: 11,
+            missing_feature_count: 0,
+            feature_pipeline_runtime: 0.42
+          }[key] ?? 0;
+          if (key === "failure_risk_score") return clamp(base + wave / 100, 0, 1);
+          if (key === "missing_feature_count") return Math.max(0, Math.round(base + Math.sin(step / 3)));
+          if (key.includes("network") || key.includes("disk")) return 0;
+          return Math.max(0, base + wave);
+        });
+      });
+    }
+
+    function clamp(value, min, max) {
+      return Math.min(max, Math.max(min, value));
+    }
+
+    function latest(key) {
+      const values = metricHistory[key] || [0];
+      return values[values.length - 1] ?? 0;
+    }
+
+    function formatValue(value, unit) {
+      if (unit === "%") return `${value.toFixed(1)}%`;
+      if (unit === "ms") return `${value.toFixed(0)} ms`;
+      if (unit === "s") return `${value.toFixed(2)} s`;
+      if (value >= 1000) return value.toLocaleString(undefined, { maximumFractionDigits: 0 });
+      if (value > 0 && value < 1) return value.toFixed(3);
+      return value.toFixed(value % 1 === 0 ? 0 : 2);
+    }
+
+    function stateClass(value, metric) {
+      if (metric.bad !== null && metric.bad !== undefined && value >= metric.bad) return "bad";
+      if (metric.warn !== null && metric.warn !== undefined && value >= metric.warn) return "warn";
+      return "good";
+    }
+
+    function stateText(value, metric) {
+      const state = stateClass(value, metric);
+      if (state === "bad") return "Critical";
+      if (state === "warn") return "Watch";
+      return "Normal";
+    }
+
+    function renderCards(containerId, metrics) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = metrics.map(metric => {
+        const value = latest(metric.key);
+        const state = stateClass(value, metric);
+        return `
+          <article class="card">
+            <div>
+              <div class="metric-name">${metric.label}</div>
+              <div class="metric-value">${formatValue(value, metric.unit)}</div>
+            </div>
+            <div class="metric-foot">
+              <span>${metric.key}</span>
+              <span class="metric-state ${state}">${stateText(value, metric)}</span>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function drawLineChart(canvasId, series, legendId) {
+      const canvas = document.getElementById(canvasId);
+      const context = canvas.getContext("2d");
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.floor(rect.width * dpr);
+      canvas.height = Math.floor(rect.height * dpr);
+      context.scale(dpr, dpr);
+      const width = rect.width;
+      const height = rect.height;
+      const pad = { top: 16, right: 18, bottom: 28, left: 44 };
+
+      context.clearRect(0, 0, width, height);
+      context.strokeStyle = "#d9e1ec";
+      context.lineWidth = 1;
+      context.beginPath();
+      context.moveTo(pad.left, pad.top);
+      context.lineTo(pad.left, height - pad.bottom);
+      context.lineTo(width - pad.right, height - pad.bottom);
+      context.stroke();
+
+      const allValues = series.flatMap(item => item.values);
+      const min = Math.min(0, ...allValues);
+      const max = Math.max(1, ...allValues);
+      const range = max - min || 1;
+      const plotWidth = width - pad.left - pad.right;
+      const plotHeight = height - pad.top - pad.bottom;
+
+      series.forEach((item, index) => {
+        context.strokeStyle = item.color || colors[index % colors.length];
+        context.lineWidth = 2;
+        context.beginPath();
+        item.values.forEach((value, pointIndex) => {
+          const x = pad.left + (pointIndex / Math.max(1, item.values.length - 1)) * plotWidth;
+          const y = pad.top + (1 - (value - min) / range) * plotHeight;
+          if (pointIndex === 0) context.moveTo(x, y);
+          else context.lineTo(x, y);
+        });
+        context.stroke();
+      });
+
+      context.fillStyle = "#667085";
+      context.font = "12px Arial";
+      context.fillText(max.toFixed(max > 10 ? 0 : 2), 6, pad.top + 4);
+      context.fillText(min.toFixed(min > 10 ? 0 : 2), 6, height - pad.bottom);
+
+      const legend = document.getElementById(legendId);
+      legend.innerHTML = series.map((item, index) => `
+        <span class="legend-item">
+          <span class="swatch" style="background:${item.color || colors[index % colors.length]}"></span>
+          ${item.label}
+        </span>
+      `).join("");
+    }
+
+    async function queryPrometheus(metricKey) {
+      const baseUrl = document.getElementById("prometheusUrl").value.replace(/\/$/, "");
+      const query = metricQueries[metricKey] || metricKey;
+      const url = `${baseUrl}/api/v1/query?query=${encodeURIComponent(query)}`;
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(`Prometheus query failed: ${response.status}`);
+      const data = await response.json();
+      const result = data?.data?.result?.[0]?.value?.[1];
+      const value = Number(result);
+      return Number.isFinite(value) ? value : 0;
+    }
+
+    function nextDemoValue(key) {
+      const current = latest(key);
+      const drift = (Math.random() - 0.45) * 6;
+      if (key === "failure_risk_score") return clamp(current + drift / 100, 0.02, 0.98);
+      if (key.includes("network") || key.includes("disk")) return 0;
+      if (key === "missing_feature_count") return Math.max(0, Math.round(current + Math.random() - 0.7));
+      if (key === "feature_pipeline_runtime") return clamp(current + drift / 30, 0.05, 8);
+      return Math.max(0, current + drift);
+    }
+
+    async function refreshMetrics() {
+      if (paused) return;
+
+      const mode = document.getElementById("mode").value;
+      const statusDot = document.getElementById("statusDot");
+      const statusText = document.getElementById("statusText");
+      const keys = Object.values(metricGroups).flat().map(metric => metric.key);
+
+      try {
+        for (const key of keys) {
+          const value = mode === "prometheus" ? await queryPrometheus(key) : nextDemoValue(key);
+          metricHistory[key].push(value);
+          metricHistory[key] = metricHistory[key].slice(-32);
+        }
+
+        statusDot.className = mode === "prometheus" ? "dot live" : "dot";
+        statusText.textContent = mode === "prometheus"
+          ? "Live Prometheus mode. Metrics refreshed from the configured Prometheus URL."
+          : "Demo mode active. Values are simulated for frontend preview.";
+      } catch (error) {
+        statusDot.className = "dot error";
+        statusText.textContent = `${error.message}. Showing the most recent local values.`;
+      }
+
+      renderDashboard();
+    }
+
+    function renderDashboard() {
+      renderCards("infrastructureCards", metricGroups.infrastructure);
+      renderCards("modelCards", metricGroups.model);
+      renderCards("businessCards", metricGroups.business);
+      renderCards("qualityCards", metricGroups.quality);
+
+      drawLineChart("infrastructureChart", [
+        { label: "CPU", values: metricHistory.cpu_usage_percent, color: "#2563eb" },
+        { label: "Memory", values: metricHistory.memory_usage_percent, color: "#0f766e" },
+        { label: "Network", values: metricHistory.network_usage_percent, color: "#7c3aed" },
+        { label: "Disk", values: metricHistory.disk_usage_percent, color: "#b7791f" }
+      ], "infrastructureLegend");
+
+      drawLineChart("predictionCountChart", [
+        { label: "Prediction Count", values: metricHistory.prediction_count, color: "#2563eb" },
+        { label: "Failure Risk Score x100", values: metricHistory.failure_risk_score.map(value => value * 100), color: "#dc2626" }
+      ], "predictionCountLegend");
+
+      drawLineChart("latencyChart", [
+        { label: "Latency ms", values: metricHistory.prediction_latency_ms, color: "#7c3aed" }
+      ], "latencyLegend");
+
+      drawLineChart("businessChart", [
+        { label: "High Risk Machines", values: metricHistory.high_risk_machines, color: "#dc2626" },
+        { label: "Critical Alerts", values: metricHistory.critical_alerts, color: "#b7791f" },
+        { label: "Predicted Failures", values: metricHistory.predicted_failures, color: "#7c3aed" }
+      ], "businessLegend");
+
+      drawLineChart("qualityChart", [
+        { label: "Missing Feature Count", values: metricHistory.missing_feature_count, color: "#dc2626" },
+        { label: "Feature Pipeline Runtime", values: metricHistory.feature_pipeline_runtime, color: "#2563eb" }
+      ], "qualityLegend");
+    }
+
+    document.getElementById("refreshButton").addEventListener("click", refreshMetrics);
+    document.getElementById("pauseButton").addEventListener("click", event => {
+      paused = !paused;
+      event.target.textContent = paused ? "Resume" : "Pause";
+    });
+
+    window.addEventListener("resize", renderDashboard);
+    seedHistory();
+    renderDashboard();
+    setInterval(refreshMetrics, 15000);
+  </script>
+</body>
+</html>

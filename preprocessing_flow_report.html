@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Preprocessing Flow Report</title>
+  <style>
+    :root {
+      --ink: #1f2933;
+      --muted: #5f6b7a;
+      --line: #d8dee6;
+      --paper: #f7f9fb;
+      --panel: #ffffff;
+      --teal: #0f766e;
+      --blue: #2563eb;
+      --green: #16a34a;
+      --amber: #b7791f;
+      --red: #dc2626;
+      --violet: #6d28d9;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.55;
+    }
+
+    header {
+      color: #ffffff;
+      background: linear-gradient(135deg, #0f766e, #2563eb);
+      padding: 44px 28px;
+    }
+
+    header .wrap,
+    main {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    h1,
+    h2,
+    h3 {
+      margin: 0;
+      line-height: 1.2;
+    }
+
+    h1 {
+      font-size: 38px;
+      margin-bottom: 12px;
+    }
+
+    h2 {
+      font-size: 26px;
+      margin-bottom: 18px;
+    }
+
+    h3 {
+      font-size: 18px;
+      margin-bottom: 8px;
+    }
+
+    p {
+      margin: 0 0 14px;
+    }
+
+    code {
+      background: #edf2f7;
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-family: Menlo, Consolas, monospace;
+      font-size: 0.95em;
+    }
+
+    main {
+      padding: 28px;
+    }
+
+    section {
+      margin-bottom: 34px;
+    }
+
+    .intro {
+      max-width: 820px;
+      color: #e6fffb;
+      font-size: 17px;
+    }
+
+    .grid {
+      display: grid;
+      gap: 18px;
+    }
+
+    .stats {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .stat {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-left: 6px solid var(--teal);
+      border-radius: 8px;
+      padding: 18px;
+    }
+
+    .stat:nth-child(2) {
+      border-left-color: var(--blue);
+    }
+
+    .stat:nth-child(3) {
+      border-left-color: var(--green);
+    }
+
+    .stat:nth-child(4) {
+      border-left-color: var(--amber);
+    }
+
+    .stat .label {
+      color: var(--muted);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .stat .value {
+      font-size: 28px;
+      font-weight: 700;
+      margin-top: 5px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 22px;
+    }
+
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(130px, 1fr));
+      align-items: stretch;
+      gap: 14px;
+    }
+
+    .step {
+      position: relative;
+      min-height: 150px;
+      background: #ffffff;
+      border: 2px solid var(--line);
+      border-radius: 8px;
+      padding: 16px;
+    }
+
+    .step::after {
+      content: "→";
+      position: absolute;
+      top: 50%;
+      right: -17px;
+      color: var(--muted);
+      font-size: 24px;
+      transform: translateY(-50%);
+    }
+
+    .step:last-child::after {
+      display: none;
+    }
+
+    .step .num {
+      display: inline-flex;
+      width: 30px;
+      height: 30px;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      background: var(--blue);
+      border-radius: 50%;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .step:nth-child(2) .num {
+      background: var(--teal);
+    }
+
+    .step:nth-child(3) .num {
+      background: var(--violet);
+    }
+
+    .step:nth-child(4) .num {
+      background: var(--amber);
+    }
+
+    .step:nth-child(5) .num {
+      background: var(--green);
+    }
+
+    .columns {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .feature-box {
+      border-top: 5px solid var(--blue);
+    }
+
+    .feature-box:nth-child(2) {
+      border-top-color: var(--teal);
+    }
+
+    .feature-box:nth-child(3) {
+      border-top-color: var(--violet);
+    }
+
+    .feature-box ul,
+    .warning ul,
+    .next ul {
+      margin: 12px 0 0;
+      padding-left: 20px;
+    }
+
+    .feature-box li,
+    .warning li,
+    .next li {
+      margin-bottom: 6px;
+    }
+
+    .mapping {
+      display: grid;
+      grid-template-columns: minmax(180px, 0.9fr) minmax(80px, 0.2fr) minmax(220px, 1.2fr);
+      align-items: center;
+      gap: 12px;
+    }
+
+    .raw,
+    .processed {
+      border-radius: 8px;
+      padding: 16px;
+    }
+
+    .raw {
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+    }
+
+    .processed {
+      background: #ecfdf5;
+      border: 1px solid #bbf7d0;
+    }
+
+    .arrow {
+      color: var(--muted);
+      font-size: 24px;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .warning {
+      border-left: 6px solid var(--red);
+      background: #fff5f5;
+    }
+
+    .next {
+      border-left: 6px solid var(--green);
+    }
+
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .time-card {
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .time-card strong {
+      display: block;
+      color: var(--blue);
+      font-size: 15px;
+      margin-bottom: 6px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 10px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--blue);
+    }
+
+    .pill:nth-child(2) .dot {
+      background: var(--teal);
+    }
+
+    .pill:nth-child(3) .dot {
+      background: var(--amber);
+    }
+
+    .pill:nth-child(4) .dot {
+      background: var(--red);
+    }
+
+    footer {
+      color: var(--muted);
+      padding: 18px 28px 34px;
+      text-align: center;
+    }
+
+    @media (max-width: 900px) {
+      .stats,
+      .columns,
+      .timeline {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .flow {
+        grid-template-columns: 1fr;
+      }
+
+      .step::after {
+        content: "↓";
+        right: 50%;
+        top: auto;
+        bottom: -24px;
+        transform: translateX(50%);
+      }
+
+      .mapping {
+        grid-template-columns: 1fr;
+      }
+
+      .arrow {
+        transform: rotate(90deg);
+      }
+    }
+
+    @media (max-width: 560px) {
+      header {
+        padding: 32px 18px;
+      }
+
+      main {
+        padding: 20px 16px;
+      }
+
+      h1 {
+        font-size: 30px;
+      }
+
+      .stats,
+      .columns,
+      .timeline {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>Preprocessing Flow Report</h1>
+      <p class="intro">
+        Visual summary of how the raw Google cluster sample data is transformed into a clean dataset for LSTM-based cloud infrastructure failure prediction.
+      </p>
+    </div>
+  </header>
+
+  <main>
+    <section class="grid stats">
+      <div class="stat">
+        <div class="label">Raw Rows</div>
+        <div class="value">405,894</div>
+      </div>
+      <div class="stat">
+        <div class="label">Raw Columns</div>
+        <div class="value">34</div>
+      </div>
+      <div class="stat">
+        <div class="label">Processed Columns</div>
+        <div class="value">53</div>
+      </div>
+      <div class="stat">
+        <div class="label">Missing Values</div>
+        <div class="value">0</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Pipeline Flow</h2>
+      <div class="flow">
+        <div class="step">
+          <div class="num">1</div>
+          <h3>Load Raw CSV</h3>
+          <p>Read <code>data/raw/borg_traces_data.csv</code> into a pandas DataFrame.</p>
+        </div>
+        <div class="step">
+          <div class="num">2</div>
+          <h3>Clean Columns</h3>
+          <p>Drop the extra index column and remove direct leakage fields.</p>
+        </div>
+        <div class="step">
+          <div class="num">3</div>
+          <h3>Parse Features</h3>
+          <p>Convert dictionary strings and CPU arrays into numeric columns.</p>
+        </div>
+        <div class="step">
+          <div class="num">4</div>
+          <h3>Fill Missing</h3>
+          <p>Use median values for numeric fields and <code>unknown</code> for text fields.</p>
+        </div>
+        <div class="step">
+          <div class="num">5</div>
+          <h3>Save Output</h3>
+          <p>Write <code>data/processed/borg_traces_preprocessed.csv</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Raw to Processed Feature Mapping</h2>
+      <div class="grid">
+        <div class="mapping">
+          <div class="raw">
+            <h3>Raw</h3>
+            <code>resource_request</code>
+            <p>{'cpus': value, 'memory': value}</p>
+          </div>
+          <div class="arrow">→</div>
+          <div class="processed">
+            <h3>Processed</h3>
+            <p><code>requested_cpus</code>, <code>requested_memory</code></p>
+          </div>
+        </div>
+
+        <div class="mapping">
+          <div class="raw">
+            <h3>Raw</h3>
+            <code>average_usage</code>, <code>maximum_usage</code>
+            <p>CPU and memory usage dictionaries.</p>
+          </div>
+          <div class="arrow">→</div>
+          <div class="processed">
+            <h3>Processed</h3>
+            <p><code>average_cpus</code>, <code>average_memory</code>, <code>maximum_cpus</code>, <code>maximum_memory</code></p>
+          </div>
+        </div>
+
+        <div class="mapping">
+          <div class="raw">
+            <h3>Raw</h3>
+            <code>cpu_usage_distribution</code>
+            <p>Stringified CPU percentile array.</p>
+          </div>
+          <div class="arrow">→</div>
+          <div class="processed">
+            <h3>Processed</h3>
+            <p><code>cpu_usage_min</code>, <code>cpu_usage_p10</code> ... <code>cpu_usage_max</code></p>
+          </div>
+        </div>
+
+        <div class="mapping">
+          <div class="raw">
+            <h3>Raw</h3>
+            <code>tail_cpu_usage_distribution</code>
+            <p>High-end CPU percentile array.</p>
+          </div>
+          <div class="arrow">→</div>
+          <div class="processed">
+            <h3>Processed</h3>
+            <p><code>tail_cpu_usage_p91</code> ... <code>tail_cpu_usage_p99</code></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid columns">
+      <div class="panel feature-box">
+        <h2>Resource Features</h2>
+        <ul>
+          <li>Requested CPU and memory</li>
+          <li>Average CPU and memory usage</li>
+          <li>Maximum CPU and memory usage</li>
+          <li>Assigned memory and page cache memory</li>
+        </ul>
+      </div>
+
+      <div class="panel feature-box">
+        <h2>Scheduling Features</h2>
+        <ul>
+          <li>Scheduling class</li>
+          <li>Priority</li>
+          <li>Scheduler type</li>
+          <li>Vertical scaling configuration</li>
+        </ul>
+      </div>
+
+      <div class="panel feature-box">
+        <h2>Sequence Features</h2>
+        <ul>
+          <li>Machine identifier</li>
+          <li>Collection identifier</li>
+          <li>Instance index</li>
+          <li>Event time and measurement duration</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>LSTM Sequence Preparation</h2>
+      <p>
+        The processed rows are sorted by <code>machine_id</code>, <code>time</code>, <code>collection_id</code>, and <code>instance_index</code>. This prepares the data for chronological sequence construction.
+      </p>
+      <div class="timeline">
+        <div class="time-card">
+          <strong>Machine A</strong>
+          t1 → t2 → t3
+        </div>
+        <div class="time-card">
+          <strong>Machine B</strong>
+          t1 → t2 → t3
+        </div>
+        <div class="time-card">
+          <strong>Machine C</strong>
+          t1 → t2 → t3
+        </div>
+        <div class="time-card">
+          <strong>Target</strong>
+          failed = 0 or 1
+        </div>
+      </div>
+      <div class="legend">
+        <span class="pill"><span class="dot"></span> Chronological order</span>
+        <span class="pill"><span class="dot"></span> Grouped by machine</span>
+        <span class="pill"><span class="dot"></span> Resource patterns</span>
+        <span class="pill"><span class="dot"></span> Failure label</span>
+      </div>
+    </section>
+
+    <section class="panel warning">
+      <h2>Data Leakage Controls</h2>
+      <p>
+        The following columns are removed by default because they reveal the event outcome and can allow the model to cheat:
+      </p>
+      <ul>
+        <li><code>event</code></li>
+        <li><code>instance_events_type</code></li>
+        <li><code>collections_events_type</code></li>
+      </ul>
+      <p>
+        The target column <code>failed</code> is kept for supervised learning.
+      </p>
+    </section>
+
+    <section class="panel next">
+      <h2>Next Modeling Steps</h2>
+      <ul>
+        <li>Select usable model features from the processed CSV.</li>
+        <li>Encode categorical identifiers carefully.</li>
+        <li>Scale numeric features before LSTM training.</li>
+        <li>Create fixed-length chronological sequences.</li>
+        <li>Train and evaluate a binary failure prediction model.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    Generated for the Cloud Infrastructure Failure Prediction using LSTM project.
+  </footer>
+</body>
+</html>

@@ -1,0 +1,86 @@
+{
+  "model_path": "/Users/supriti/Documents/Cloud Infrastructure Failure Prediction using LSTM/models/baselines/xgboost.joblib",
+  "sample_rows": 5000,
+  "top_contributors_by_mean_abs_shap": [
+    {
+      "feature": "time",
+      "mean_abs_shap": 0.45206519961357117
+    },
+    {
+      "feature": "start_time",
+      "mean_abs_shap": 0.37020960450172424
+    },
+    {
+      "feature": "vertical_scaling",
+      "mean_abs_shap": 0.3120906949043274
+    },
+    {
+      "feature": "scheduling_class",
+      "mean_abs_shap": 0.23891271650791168
+    },
+    {
+      "feature": "cycles_per_instruction",
+      "mean_abs_shap": 0.21449214220046997
+    },
+    {
+      "feature": "alloc_collection_id",
+      "mean_abs_shap": 0.2104453295469284
+    },
+    {
+      "feature": "cpu_tail_p99_to_p90_ratio",
+      "mean_abs_shap": 0.20358464121818542
+    },
+    {
+      "feature": "cpu_max_to_p90_ratio",
+      "mean_abs_shap": 0.19414082169532776
+    },
+    {
+      "feature": "random_sample_cpus",
+      "mean_abs_shap": 0.18876318633556366
+    },
+    {
+      "feature": "time_seconds",
+      "mean_abs_shap": 0.18611885607242584
+    },
+    {
+      "feature": "memory_accesses_per_instruction",
+      "mean_abs_shap": 0.1793735772371292
+    },
+    {
+      "feature": "page_cache_memory",
+      "mean_abs_shap": 0.15443243086338043
+    },
+    {
+      "feature": "cpu_p90_to_median_ratio",
+      "mean_abs_shap": 0.14878875017166138
+    },
+    {
+      "feature": "cpu_usage_min",
+      "mean_abs_shap": 0.1398666650056839
+    },
+    {
+      "feature": "collection_type",
+      "mean_abs_shap": 0.13883113861083984
+    },
+    {
+      "feature": "cluster",
+      "mean_abs_shap": 0.13861964643001556
+    },
+    {
+      "feature": "average_memory",
+      "mean_abs_shap": 0.13763944804668427
+    },
+    {
+      "feature": "cpu_max_to_average_ratio",
+      "mean_abs_shap": 0.13656197488307953
+    },
+    {
+      "feature": "page_cache_to_assigned_memory_ratio",
+      "mean_abs_shap": 0.1341046541929245
+    },
+    {
+      "feature": "cpu_max_to_request_ratio",
+      "mean_abs_shap": 0.12359721958637238
+    }
+  ]
+}

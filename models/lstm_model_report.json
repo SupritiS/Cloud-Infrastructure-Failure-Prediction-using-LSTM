@@ -1,0 +1,73 @@
+{
+  "feature_store_path": "/Users/supriti/Documents/Cloud Infrastructure Failure Prediction using LSTM/data/processed/feature_store/borg_feature_store.csv",
+  "model_path": "/Users/supriti/Documents/Cloud Infrastructure Failure Prediction using LSTM/models/lstm_failure_model.pt",
+  "scaler_path": "/Users/supriti/Documents/Cloud Infrastructure Failure Prediction using LSTM/models/lstm_feature_scaler.joblib",
+  "sequence_length": 24,
+  "group_column": "collection_id",
+  "max_sequences": 80000,
+  "feature_count": 93,
+  "sequence_count": 80000,
+  "split": {
+    "train_sequences": 56000,
+    "validation_sequences": 12000,
+    "test_sequences": 12000
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.4806248847752401,
+      "validation": {
+        "precision": 0.8081705150976909,
+        "recall": 0.3120713305898491,
+        "f1": 0.45027214250371106,
+        "roc_auc": 0.8326216656660314
+      }
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.23027116312011736,
+      "validation": {
+        "precision": 0.9338912133891213,
+        "recall": 0.7654320987654321,
+        "f1": 0.8413117225782133,
+        "roc_auc": 0.9878719493962227
+      }
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.08764720236942104,
+      "validation": {
+        "precision": 0.9289026275115919,
+        "recall": 0.8244170096021948,
+        "f1": 0.873546511627907,
+        "roc_auc": 0.9907763290036665
+      }
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.044160468605895564,
+      "validation": {
+        "precision": 0.9326923076923077,
+        "recall": 0.864883401920439,
+        "f1": 0.8975088967971531,
+        "roc_auc": 0.9936666554762074
+      }
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.02958598768670265,
+      "validation": {
+        "precision": 0.9537177541729894,
+        "recall": 0.8621399176954733,
+        "f1": 0.9056195965417867,
+        "roc_auc": 0.9928485157937718
+      }
+    }
+  ],
+  "test": {
+    "precision": 0.9445599445599445,
+    "recall": 0.8759640102827764,
+    "f1": 0.9089696565521841,
+    "roc_auc": 0.9858878272564462
+  }
+}

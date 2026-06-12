@@ -2,3 +2,8 @@
 __pycache__/
 *.py[cod]
 .DS_Store
+.matplotlib/
+data/raw/*.csv
+data/raw/*.zip
+data/processed/*.csv
+data/processed/feature_store/*.csv
